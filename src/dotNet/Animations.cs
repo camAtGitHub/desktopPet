@@ -58,6 +58,26 @@ namespace DesktopPet
                 return Value;
             }
         }
+
+            /// <summary>
+            /// Get the value of a child position expression.<br />
+            /// Unlike <see cref="GetValue(int)"/>, this mirrors imageW when the parent is flipped.
+            /// The mirroring must stay scoped to child positions: applied to other expressions
+            /// (like a sequence repeat) it turns positive counts negative.
+            /// </summary>
+            /// <param name="screenIndex">Screen used for the calculation</param>
+            /// <returns>The value parsed from xml file</returns>
+        public int GetChildValue(int screenIndex = -1)
+        {
+            if (IsDynamic || (IsScreen && screenIndex >= 0))
+            {
+                return Animations.Xml.ParseValue(Compute, "Animations.GetChildValue()", screenIndex, true);
+            }
+            else
+            {
+                return Value;
+            }
+        }
     }
 
         /// <summary>
@@ -240,7 +260,8 @@ namespace DesktopPet
             /// <returns>Number of steps in the sequence.</returns>
         public int CalculateTotalSteps(int screenIndex = -1)
         {
-            return Frames.Count + (Frames.Count - RepeatFrom) * Repeat.GetValue(screenIndex);
+            // A negative repeat would make TotalSteps negative and the frame index out of range.
+            return Frames.Count + (Frames.Count - RepeatFrom) * Math.Max(0, Repeat.GetValue(screenIndex));
         }
     }
 

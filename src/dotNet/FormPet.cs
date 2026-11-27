@@ -417,8 +417,8 @@ namespace DesktopPet
 			AnimationStep = 0;                          // First step
             hwndWindow = (IntPtr)0;                     // It is not over a window
             
-            Top = ScreenBounds.Y + child.Position.Y.GetValue(DisplayIndex);          // Set position. If parent is flipped, mirror the position
-            Left = ScreenBounds.X + child.Position.X.GetValue(DisplayIndex);
+            Top = ScreenBounds.Y + child.Position.Y.GetChildValue(DisplayIndex);          // Set position. If parent is flipped, mirror the position
+            Left = ScreenBounds.X + child.Position.X.GetChildValue(DisplayIndex);
 			PositionX = Left;
 			PositionY = Top;
 			OffsetY = 0.0;

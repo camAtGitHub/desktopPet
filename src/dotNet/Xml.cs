@@ -246,9 +246,9 @@ namespace DesktopPet
                 ani.Sequence.Repeat = GetXMLCompute(node.Sequence.RepeatCount, "animation " + node.Id + ": node.sequence.Repeat");
                 ani.Sequence.Frames.AddRange(node.Sequence.Frame);
                 if (ani.Sequence.RepeatFrom > 0)
-                    ani.Sequence.TotalSteps = ani.Sequence.Frames.Count + (ani.Sequence.Frames.Count - ani.Sequence.RepeatFrom - 1) * ani.Sequence.Repeat.Value;
+                    ani.Sequence.TotalSteps = ani.Sequence.Frames.Count + (ani.Sequence.Frames.Count - ani.Sequence.RepeatFrom - 1) * Math.Max(0, ani.Sequence.Repeat.Value);
                 else
-                    ani.Sequence.TotalSteps = ani.Sequence.Frames.Count + ani.Sequence.Frames.Count * ani.Sequence.Repeat.Value;
+                    ani.Sequence.TotalSteps = ani.Sequence.Frames.Count + ani.Sequence.Frames.Count * Math.Max(0, ani.Sequence.Repeat.Value);
                 if (node.Sequence.Next != null)
                 {
                     foreach (XmlData.NextNode nextNode in node.Sequence.Next)
@@ -444,15 +444,17 @@ namespace DesktopPet
         /// <param name="parsingText">The text to parse and convert.</param>
         /// <param name="debugInfo">Debug text to show if this function fails.</param>
         /// <param name="screenIndex">If set, the xml will be parsed with the screen dimension.</param>
+        /// <param name="childPosition">True only for child position expressions: mirrors imageW if the parent is flipped.</param>
         /// <returns>The integer value from the parsed text expression.</returns>
-        public int ParseValue(string parsingText, string debugInfo, int screenIndex = -1)
+        public int ParseValue(string parsingText, string debugInfo, int screenIndex = -1, bool childPosition = false)
         {
             int iRet = 0;
             DataTable dt = new DataTable();
             Random rand = new Random();
 
                 // When adding a child, it is important to place the child on the other side of the parent, if the parent is flipped.
-            if(parentFlipped)
+                // parentFlipped is shared state that stays set after a child is created, so only child positions may use it.
+            if(childPosition && parentFlipped)
             {
                 if (parsingText.IndexOf("-imageW") >= 0)
                 {
